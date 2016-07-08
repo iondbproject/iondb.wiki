@@ -1,1 +1,183 @@
-aaa
+TODO: 	write page on master table
+	write page on cursor queries
+
+# General Information
+
+IonDB has its native interface written in C, called the dictionary level interface. In this layer you will have almost full control and access over the dictionary, but at the cost of some syntactic sugar and verbosity in syntax. This layer is only suggested for use if you are an experienced developer who needs access to some of the experimental features of IonDB.
+
+If you simply want to store some data, consider using the [[Basic User Interface]] of IonDB instead.
+
+# The Dictionary Interface
+
+These inclusions are necessary for usage of IonDB at the dictionary level.
+
+```c
+#include <SD.h> // If using file based implementations
+#include "src/dictionary/dictionary.h"
+```
+
+Then include some (or all) necessary implementation handlers that you will use:
+
+```c
+#include "src/dictionary/skip_list/skip_list_handler.h"
+#include "src/dictionary/open_address_hash/open_address_hash_dictionary_handler.h"
+#include "src/dictionary/open_address_file_hash/open_address_file_hash_dictionary_handler.h"
+#include "src/dictionary/flat_file/flat_file_dictionary_handler.h"
+#include "src/dictionary/bpp_tree/bpp_tree_handler.h"
+```
+
+Initialize a dictionary (Shown here, a skiplist):
+
+```c
+// Declare the dictionary and handler structs
+dictionary_handler_t    handler;
+dictionary_t            dictionary;
+
+// Initialize handler
+sldict_init(&handler);
+
+// Create dictionary: Given handler, dictionary, dictionary ID, key type, key size, value size, dict size
+dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
+```
+
+#### Implementation handler methods:
+
+|Implementation         |Handler Method |
+|----------  	        |-------------- |
+|Skiplist               | sldict_init   |
+|Open Address Hash      | oadict_init   |
+|Open Address File Hash | oafdict_init  |
+|Flat File              | ffdict_init   |
+|B+ Tree                | bpptree_init  |
+
+#### Dictionary size meanings:
+
+|Implementation         |Dictionary Size            |
+|---------- 	        |----------           		|
+|Skiplist               | Skiplist maximum height   |
+|Open Address Hash      | Maximum Number of records |
+|Open Address File Hash | Maximum Number of records |
+|Flat File              | Not used                  |
+|B+ Tree                | Not used                  |
+
+### Keys and values
+
+Keys and values are agnostic of any specific type, but keys are constrained by a broad category. The value type may be dynamic and different on a per-record basis, but you must be careful to resolve the type yourself. The category of the key is fixed on a per-dictionary basis. Two macros are provided to bridge the gap between IonDB keys and concrete keys.
+
+Note that keys and values are of a fixed size, which is set on dictionary creation. Think carefully about the domain of the data being stored and pick appropriate sizes. We recommend using `sizeof` directives in these choices to avoid painful platform differences in the future.
+
+```c
+/* Key creation */
+
+// Suppose the key is an int
+int my_key = 64;
+ion_key_t key = IONIZE(my_key, int); // A prepared key that is ionized
+
+// Inline is fine too:
+ion_key_t key = IONIZE(64, int);
+
+// Any type is supported
+unsigned long long my_key = 2147483648ull;
+ion_key_t key = IONIZE(my_key, unsigned long long);
+
+/* Key retrieval */
+
+// Retrieve an int from a key by neutralizing it
+int my_key = NEUTRALIZE(key, int);
+
+//Retrieve unsigned long long from a key
+unsigned long long my_key = NEUTRALIZE(key, unsigned long long);
+```
+
+#### Ionization functions
+| Function | Type |
+|-------|----|
+| `IONIZE(key, atype)` | `IONIZE :: atype -> ion_key_t` |
+| `NEUTRALIZE(atype, key)` | `NEUTRALIZE :: ion_key_t -> atype` |
+
+#### Key categories:
+
+* key_type_numeric_signed
+* key_type_numeric_unsigned
+* key_type_char_array (String)
+
+### File based implementations
+
+An SD shield and a FAT formatted SD card is required in order to utilize the file based implementations of IonDB. The Arduino ethernet shield is recommended. The following initialization boilerplate is required when working with file based implementations:
+
+```c
+// Use pin 10 if using an Uno, pin 53 if Mega
+pinMode(10, OUTPUT);
+// Change depending on what SD shield is used. 4 is given for the Ethernet Shield
+SD.begin(4);
+```
+
+## Basic Usage
+
+### Insert
+
+```c
+ion_key_t key = IONIZE(some_key, int);
+ion_value_t value = some_value;
+dictionary_insert(&dictionary, key, value);
+```
+
+### Get
+
+```c
+ion_key_t key = IONIZE(some_key, int);
+ion_value_t my_value = malloc(value_size); // Create buffer to hold returned value
+dictionary_get(&dictionary, key, my_value);
+// Process data
+//...
+free(my_value);
+```
+
+### Update
+
+```c
+ion_key_t key = IONIZE(some_key, int);
+ion_value_t my_value = new_value;
+dictionary_update(&dictionary, key, my_value);
+```
+
+### Delete
+
+```c
+ion_key_t key = IONIZE(some_key, int);
+dictionary_delete(&dictionary, key); // If there are duplicates, this deletes all of them
+```
+
+### Cursors
+
+## Full Example
+
+Written in Arduino compliant wiring.
+
+```c
+#include "src/dictionary/dictionary.h"
+#include "src/dictionary/skip_list/skip_list_handler.h"
+
+void setup() {
+    // Declare the dictionary and handler structs
+    dictionary_handler_t    handler;
+    dictionary_t            dictionary;
+    
+    // Initialize handler
+    sldict_init(&handler);
+    
+    dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
+    
+    ion_key_t   key = IONIZE(42, int);
+    ion_value_t value = (ion_value_t) "Hello IonDB";
+    
+    dictionary_insert(&dictionary, key, value);
+    
+    ion_value_t returned_value = (ion_value_t) malloc(60); // Derived from the value size
+    dictionary_get(&dictionary, key, returned_value);
+    printf("Returned %s\n", returned_value);
+    free(returned_value);
+}
+
+void loop() {}
+```
