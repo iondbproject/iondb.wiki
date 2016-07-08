@@ -1,5 +1,4 @@
 TODO: 	write page on master table
-	write page on cursor queries
 
 # General Information
 
@@ -40,7 +39,7 @@ sldict_init(&handler);
 dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
 ```
 
-#### Implementation handler methods:
+#### Implementation handler methods
 
 |Implementation         |Handler Method |
 |----------  	        |-------------- |
@@ -50,7 +49,7 @@ dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int
 |Flat File              | ffdict_init   |
 |B+ Tree                | bpptree_init  |
 
-#### Dictionary size meanings:
+#### Dictionary size meanings
 
 |Implementation         |Dictionary Size            |
 |---------- 	        |----------           		|
@@ -95,7 +94,7 @@ unsigned long long my_key = NEUTRALIZE(key, unsigned long long);
 | `IONIZE(key, atype)` | `IONIZE :: atype -> ion_key_t` |
 | `NEUTRALIZE(atype, key)` | `NEUTRALIZE :: ion_key_t -> atype` |
 
-#### Key categories:
+#### Key categories
 
 * key_type_numeric_signed
 * key_type_numeric_unsigned
@@ -149,6 +148,48 @@ dictionary_delete(&dictionary, key); // If there are duplicates, this deletes al
 ```
 
 ### Cursors
+
+There are three types of cursors provided. These cursors provide iterators that traverse through the dictionary.
+
+#### Cursor types
+
+* Equality (Iterate all duplicate records stored at one key)
+* Range (Query for a range, such as all keys between 10 and 50)
+* All Records (Returns all records stored in a dictionary)
+
+```c
+// First step to a cursor query is to initialize the predicate. How this is done depends on the type of query.
+// For the equality query, we're asking for all records with an exact match to the given key to be returned.
+predicate_t predicate;
+dictionary_build_predicate(&predicate, predicate_equality, IONIZE(key, int));
+
+// Once we have the predicate, now we call the find operation to set-up the cursor. Note that we pass in the cursor
+// uninitialized on purpose, since find will handle the construction of the cursor.
+dict_cursor_t *cursor = NULL;
+dictionary_find(&dictionary, &predicate, &cursor) != err_ok);
+
+// Now allocate space in preparation for retrieving records.
+ion_record_t ion_record;
+ion_record.key		= malloc(key_size);
+ion_record.value	= malloc(value_size);
+
+
+// Start iteration through the cursor. We keep iterating as long as the cursor is either initialized
+// ("one-before" the first record) or active (in the process of iteration). Each time we call "next" on the cursor,
+// A new record is returned by writing into the given ion_record.
+cursor_status_t cursor_status;
+while ((cursor_status = cursor->next(cursor, &ion_record)) == cs_cursor_active || cursor_status == cs_cursor_initialized) {
+	// Show the record retrieved
+	printf("\tKey: %d, Value: %s\n", NEUTRALIZE(ion_record.key, int), (char *) ion_record.value);
+}
+
+// Clean-up everything by removing the cursor. Also free the ion_record space we allocated.
+cursor->destroy(&cursor);
+free(ion_record.key);
+free(ion_record.value);
+```
+
+### Ion Master Table
 
 ## Full Example
 
