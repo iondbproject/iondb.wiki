@@ -1,1 +1,1 @@
-Welcome to the iondb wiki!
+# IonDB Wiki
