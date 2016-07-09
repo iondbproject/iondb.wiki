@@ -6,6 +6,39 @@ IonDB has its native interface written in C, called the dictionary level interfa
 
 If you simply want to store some data, consider using the [[Basic User Interface]] of IonDB instead.
 
+## Full Example
+
+Written in Arduino compliant wiring.
+
+```c
+#include "src/dictionary/dictionary.h"
+#include "src/dictionary/skip_list/skip_list_handler.h"
+
+void setup() {
+    // Declare the dictionary and handler structs
+    dictionary_handler_t    handler;
+    dictionary_t            dictionary;
+    
+    // Initialize handler
+    sldict_init(&handler);
+    
+    dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
+    
+    ion_key_t   key = IONIZE(42, int);
+    ion_value_t value = (ion_value_t) "Hello IonDB";
+    
+    dictionary_insert(&dictionary, key, value);
+    
+    ion_value_t returned_value = (ion_value_t) malloc(60); // Derived from the value size
+    dictionary_get(&dictionary, key, returned_value);
+    printf("Returned %s\n", returned_value);
+    free(returned_value);
+}
+
+void loop() {}
+```
+
+
 # The Dictionary Interface
 
 These inclusions are necessary for usage of IonDB at the dictionary level.
@@ -191,34 +224,61 @@ free(ion_record.value);
 
 ### Ion Master Table
 
-## Full Example
+The master table is a dictionary manager for IonDB. This provides support for easier tracking of dictionaries that have been closed and saved to disk by assigning each dictionary with an ID. The master table sits on top of the dictionary layer and replaces some of the calls that are made in the normal dictionary interface.
 
-Written in Arduino compliant wiring.
+> **Note:** The master table requires a capable disk storage solution to be attached.
+
+The master table uses the following includes:
 
 ```c
-#include "src/dictionary/dictionary.h"
-#include "src/dictionary/skip_list/skip_list_handler.h"
-
-void setup() {
-    // Declare the dictionary and handler structs
-    dictionary_handler_t    handler;
-    dictionary_t            dictionary;
-    
-    // Initialize handler
-    sldict_init(&handler);
-    
-    dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
-    
-    ion_key_t   key = IONIZE(42, int);
-    ion_value_t value = (ion_value_t) "Hello IonDB";
-    
-    dictionary_insert(&dictionary, key, value);
-    
-    ion_value_t returned_value = (ion_value_t) malloc(60); // Derived from the value size
-    dictionary_get(&dictionary, key, returned_value);
-    printf("Returned %s\n", returned_value);
-    free(returned_value);
-}
-
-void loop() {}
+#include "src/dictionary/ion_master_table.h"
 ```
+
+To initialize the master table, first call:
+
+```c
+ion_init_master_table();
+```
+
+Before powering down the device, make sure the contents of the master table are properly written by calling:
+
+```c
+ion_close_master_table();
+```
+
+Dictionary creation is instead done through a master table function:
+
+```c
+// Assume handler was properly set up earlier
+ion_master_table_create_dictionary(&handler, &dictionary, key_type, key_size, value_size, -1);
+```
+
+From here, things operate the same as any other dictionary. You should keep track of the ID assigned to the dictionary, as you will need to in order to bring back the dictionary from storage. This can be accessed through the `dictionary.instance->id` attribute.
+
+To persist a dictionary to disk, use the close function:
+
+```c
+ion_close_dictionary(&dictionary);
+```
+
+And then to bring it back, use the open function:
+
+```c
+// The handler must be initialized with the appropriate implementation handler
+// The dictionary needs to be allocated, but doesn't need to be created
+ion_open_dictionary(&handler, &dictionary, my_dictionary_id);
+```
+
+Dictionary deletion must be done through the master table in order to properly un-track it:
+
+```c
+ion_delete_from_master_table(&dictionary);
+```
+
+Once you are finished with the master table, you can delete its tracker from disk using the following:
+
+```c
+ion_delete_master_table();
+```
+
+#### A detailed, compilable example of master table usage, error handling, and cursor queries can be found in [master_table_example.c](https://github.com/iondbproject/iondb/blob/development/src/examples/master_table_example.c).
