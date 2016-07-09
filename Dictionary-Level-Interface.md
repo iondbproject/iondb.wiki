@@ -1,5 +1,3 @@
-TODO: 	write page on master table
-
 # General Information
 
 IonDB has its native interface written in C, called the dictionary level interface. In this layer you will have almost full control and access over the dictionary, but at the cost of some syntactic sugar and verbosity in syntax. This layer is only suggested for use if you are an experienced developer who needs access to some of the experimental features of IonDB.
