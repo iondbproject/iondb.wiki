@@ -3,6 +3,7 @@ IonDB is still under heavy development, and there are a few important known issu
 # General Issues
 
 * Implementation specific documentation is either heavily missing or incorrect.
+* The Arduino IDE complains about the redefinitions of `fread`, `frwrite`, and related. This is due to intentional interception of these functions.
 
 # Master Table Issues
 
