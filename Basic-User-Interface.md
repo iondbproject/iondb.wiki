@@ -24,7 +24,11 @@ The `<int, int>` is formatted as `<key, value>`, and represents what information
 |Skiplist               | no   |           fastest	|     highest     | No support for saving to disk. |
 |Open Address Hash      | no   |           fast    |      high        |      Fixed size on creation.   |       
 |Open Address File Hash | yes  |          medium-fast   |      low         |  Fixed size on creation. |
-|B+ Tree                | yes  |          medium |   high*       |  High initial memory cost, but no additional overhead for a large amount of records. |
+|B+ Tree                | yes  |          medium |   high*       |  * High initial memory cost, but no additional memory overhead for each record stored. |
 |Flat File              | yes   |         slowest       |     lowest     |    Extremely slow. Avoid if at all possible. |
 
 In general, choose the Skiplist if you are just doing data crunching and require something fast and temporary, and can afford the memory overhead. For larger datasets, use the B+ tree if you can afford the up-front memory cost, otherwise use the Open Address File Hash if your dataset size is bounded (or expected to be reasonably small). Only in the worst case should you use the Flatfile, due to the performance penalty.
+
+**The basic operations supported are demonstrated [in this example file](https://github.com/iondbproject/iondb/blob/development/src/examples/iondb_example.ino).**
+
+The error codes returned by `last_status` can be found in the [kv_system.h](https://github.com/iondbproject/iondb/blob/development/src/kv_system.h) file.
