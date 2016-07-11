@@ -1,6 +1,6 @@
 # General Information
 
-IonDB has its native interface written in C, called the dictionary level interface. In this layer you will have almost full control and access over the dictionary, but at the cost of some syntactic sugar and verbosity in syntax. This layer is only suggested for use if you are an experienced developer who needs access to some of the experimental features of IonDB.
+IonDB has its native interface written in C, called the dictionary level interface. In this layer you will have almost full control and access over the dictionary, but at the cost of some syntactic sugar and increased verbosity in syntax. This layer is only suggested for use if you are an experienced developer who needs access to some of the experimental or unexposed features of IonDB.
 
 If you simply want to store some data, consider using the [[Basic User Interface]] of IonDB instead.
 
@@ -22,15 +22,18 @@ void setup() {
     
     dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
     
-    ion_key_t   key = IONIZE(42, int);
-    ion_value_t value = (ion_value_t) "Hello IonDB";
+    ion_key_t   keys			= IONIZE(42, int);
+    ion_value_t value			= (ion_value_t) "Hello IonDB";
     
     dictionary_insert(&dictionary, key, value);
     
-    ion_value_t returned_value = (ion_value_t) malloc(60); // Derived from the value size
+    ion_value_t returned_value	= (ion_value_t) malloc(60); // Derived from the value size
     dictionary_get(&dictionary, key, returned_value);
     printf("Returned %s\n", returned_value);
+
+    // Clean up resources
     free(returned_value);
+    dictionary_delete_dictionary(&dictionary);
 }
 
 void loop() {}
@@ -70,6 +73,12 @@ sldict_init(&handler);
 dictionary_create(&handler, &dictionary, -1, key_type_numeric_signed, sizeof(int), 60, 10);
 ```
 
+When you are done with a dictionary, you may destroy it in order to free and remove all data that a dictionary has written:
+
+```c
+dictionary_delete_dictionary(&dictionary);
+```
+
 #### Implementation handler methods
 
 |Implementation         |Handler Method |
@@ -100,15 +109,15 @@ Note that keys and values are of a fixed size, which is set on dictionary creati
 /* Key creation */
 
 // Suppose the key is an int
-int my_key = 64;
-ion_key_t key = IONIZE(my_key, int); // A prepared key that is ionized
+int my_key		= 64;
+ion_key_t key 	= IONIZE(my_key, int); // A prepared key that is ionized
 
 // Inline is fine too:
-ion_key_t key = IONIZE(64, int);
+ion_key_t key 	= IONIZE(64, int);
 
 // Any type is supported
-unsigned long long my_key = 2147483648ull;
-ion_key_t key = IONIZE(my_key, unsigned long long);
+unsigned long long 	my_key 	= 2147483648ull;
+ion_key_t 			key 	= IONIZE(my_key, unsigned long long);
 
 /* Key retrieval */
 
@@ -147,28 +156,28 @@ SD.begin(4);
 ### Insert
 
 ```c
-ion_key_t key = IONIZE(some_key, int);
-ion_value_t value = some_value;
+ion_key_t 	key 	= IONIZE(some_key, int);
+ion_value_t value 	= some_value;
 dictionary_insert(&dictionary, key, value);
 ```
 
 ### Get
 
 ```c
-ion_key_t key = IONIZE(some_key, int);
-ion_value_t my_value = malloc(value_size); // Create buffer to hold returned value
+ion_key_t 	key 		= IONIZE(some_key, int);
+ion_value_t my_value 	= malloc(value_size); // Create buffer to hold returned value
 dictionary_get(&dictionary, key, my_value);
 // Process data
-//...
+// ...
 free(my_value);
 ```
 
 ### Update
 
 ```c
-ion_key_t key = IONIZE(some_key, int);
-ion_value_t my_value = new_value;
-dictionary_update(&dictionary, key, my_value);
+ion_key_t 	key 		= IONIZE(some_key, int);
+ion_value_t my_value 	= new_value;
+dictionary_update(&dictionary, key, my_value); // If there are duplicates, this updates all of them
 ```
 
 ### Delete
@@ -178,9 +187,11 @@ ion_key_t key = IONIZE(some_key, int);
 dictionary_delete(&dictionary, key); // If there are duplicates, this deletes all of them
 ```
 
-### Cursors
+## Cursors
 
 There are three types of cursors provided. These cursors provide iterators that traverse through the dictionary.
+
+> **Note:** Not all implementations currently support the full set of cursors. Please refer to [[IonDB Limitations and Known Bugs]] for more information.
 
 #### Cursor types
 
@@ -197,7 +208,7 @@ dictionary_build_predicate(&predicate, predicate_equality, IONIZE(key, int));
 // Once we have the predicate, now we call the find operation to set-up the cursor. Note that we pass in the cursor
 // uninitialized on purpose, since find will handle the construction of the cursor.
 dict_cursor_t *cursor = NULL;
-dictionary_find(&dictionary, &predicate, &cursor) != err_ok);
+dictionary_find(&dictionary, &predicate, &cursor);
 
 // Now allocate space in preparation for retrieving records.
 ion_record_t ion_record;
@@ -220,11 +231,15 @@ free(ion_record.key);
 free(ion_record.value);
 ```
 
-### Ion Master Table
+## Ion Master Table
 
-The master table is a dictionary manager for IonDB. This provides support for easier tracking of dictionaries that have been closed and saved to disk by assigning each dictionary with an ID. The master table sits on top of the dictionary layer and replaces some of the calls that are made in the normal dictionary interface.
+The master table is a dictionary manager for IonDB. This enables the functionality to persist a dictionary to disk, with the option of re-activating it at a later time. Dictionary persistence works even between device restarts or storage transplants from one device to another. This is accomplished by assigning a unique ID to each dictionary. The master table sits on top of the dictionary layer and replaces some of the calls with master table-specific functions.
 
 > **Note:** The master table requires a capable disk storage solution to be attached.
+
+> Not all implementations currently support usage through the master table. Please refer to [[IonDB Limitations and Known Bugs]] for more information.
+
+To prevent conflicting behavior, the master table must be explicitly flagged for compilation via a macro signal in the [kv_system.h](https://github.com/iondbproject/iondb/blob/development/src/kv_system.h) file, called `ION_USING_MASTER_TABLE`. This is either set to `1` to enable compilation, or `0` to remove it.
 
 The master table uses the following includes:
 
@@ -251,7 +266,7 @@ Dictionary creation is instead done through a master table function:
 ion_master_table_create_dictionary(&handler, &dictionary, key_type, key_size, value_size, -1);
 ```
 
-From here, things operate the same as any other dictionary. You should keep track of the ID assigned to the dictionary, as you will need to in order to bring back the dictionary from storage. This can be accessed through the `dictionary.instance->id` attribute.
+From here, things operate the same as any other dictionary. You should keep track of the ID assigned to the dictionary, as you will need it in order to bring back the dictionary from storage. This can be accessed through the `dictionary.instance->id` attribute.
 
 To persist a dictionary to disk, use the close function:
 
@@ -263,7 +278,7 @@ And then to bring it back, use the open function:
 
 ```c
 // The handler must be initialized with the appropriate implementation handler
-// The dictionary needs to be allocated, but doesn't need to be created
+// The dictionary needs to be allocated space, but doesn't need to be created through dictionary_create or similar
 ion_open_dictionary(&handler, &dictionary, my_dictionary_id);
 ```
 
@@ -273,10 +288,10 @@ Dictionary deletion must be done through the master table in order to properly u
 ion_delete_from_master_table(&dictionary);
 ```
 
-Once you are finished with the master table, you can delete its tracker from disk using the following:
+Once you are finished with the master table, you can delete the master table metadata from disk using the following:
 
 ```c
 ion_delete_master_table();
 ```
 
-#### A detailed, compilable example of master table usage, error handling, and cursor queries can be found in [master_table_example.c](https://github.com/iondbproject/iondb/blob/development/src/examples/master_table_example.c).
+#### A detailed, compilable example of master table usage, error handling, and also cursor queries can be found in [master_table_example.c](https://github.com/iondbproject/iondb/blob/development/src/examples/master_table_example.c).
