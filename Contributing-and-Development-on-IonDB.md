@@ -1,6 +1,6 @@
 # Repository Setup
 
-You must run these `make` commands before beginning work on IonDB in the repository root to setup necessary submodules and pre-commit hooks for formatting.
+These `make` commands must be run before beginning work on IonDB (while in the repository root) in order to setup necessary submodules and pre-commit hooks.
 
 ```bash
 make setup
@@ -21,6 +21,8 @@ If you want to test things on device, we suggest avoiding use of the Arduino IDE
 * `ArduinoIDE`, version `1.6.x` or higher. Provides the Arduino libraries and the `avr-gcc` compiler.
 
 Then, pass the flags `-DUSE_ARDUINO=TRUE`, as well as `-DBOARD=` (`-DPROCESSOR=` if applicable), `-DPORT=`, and `-DBAUD_RATE=` set appropriately for your target device.
+
+Refer to the [installation instructions](https://github.com/queezythegreat/arduino-cmake) for the `CMake` toolchain for more detailed information on what's required to get it set up.
 
 # Compilation
 
