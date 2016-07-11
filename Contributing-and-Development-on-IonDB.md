@@ -22,7 +22,7 @@ If you want to test things on device, we suggest avoiding use of the Arduino IDE
 
 Then, pass the flags `-DUSE_ARDUINO=TRUE`, as well as `-DBOARD=` (`-DPROCESSOR=` if applicable), `-DPORT=`, and `-DBAUD_RATE=` set appropriately for your target device.
 
-Refer to the [installation instructions](https://github.com/queezythegreat/arduino-cmake) for the `CMake` toolchain for more detailed information on what's required to get it set up.
+Refer to the [installation instructions](https://github.com/queezythegreat/arduino-cmake) for the `CMake` toolchain if you would like more detailed information on what's required to get it set up.
 
 # Compilation
 
