@@ -4,6 +4,8 @@ IonDB has its native interface written in C, called the dictionary level interfa
 
 If you simply want to store some data, consider using the [[Basic User Interface]] of IonDB instead.
 
+If you're looking for complete API documentation, you can find them [on this page](http://iondb.org/).
+
 ## Full Example
 
 Written in Arduino compliant wiring.
