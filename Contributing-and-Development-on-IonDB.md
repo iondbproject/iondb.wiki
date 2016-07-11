@@ -32,3 +32,17 @@ In the root IonDB folder, the following will compile and execute all unit tests 
 make all
 make test
 ```
+
+# Contributing
+
+We are always happy to receive pull requests for features and bugfixes. Feel free to submit pull requests for minor changes, such as typos or minor improvements. Target the `development` branch whenever you fork, and use it as the base for your pull requests.
+
+For major features and changes, please open an issue first with the orange `proposal` tag to discuss your ideas with our team before beginning work to resolve any potential conflicts.
+
+Feel free to open purple `question` tagged issues for any questions you may have on IonDB.
+
+## The Integration Process
+
+IonDB adheres to strict standards that any code submitted must adhere to. These standards can be found [in this document](https://docs.google.com/document/d/1HhgZFOKK3Bd6YoNYTew1V1rycXXEVvDvHI-ezirCLq0/edit).
+
+The process used in accepting a pull request is [detailed here](https://docs.google.com/document/d/1zP51aDTlIh83HuJ0nmQaKtcxKTBVIMtNuXcX960_ZN8/edit).
