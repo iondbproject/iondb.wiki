@@ -241,7 +241,7 @@ The master table is a dictionary manager for IonDB. This enables the functionali
 
 > Not all implementations currently support usage through the master table. Please refer to [[IonDB Limitations and Known Bugs]] for more information.
 
-To prevent conflicting behavior, the master table must be explicitly flagged for compilation via a macro signal in the [kv_system.h](https://github.com/iondbproject/iondb/blob/development/src/kv_system.h) file, called `ION_USING_MASTER_TABLE`. This is either set to `1` to enable compilation, or `0` to remove it.
+To prevent conflicting behavior, the master table must be explicitly flagged for compilation via a macro signal in the [kv_system.h](https://github.com/iondbproject/iondb/blob/master/src/kv_system.h) file, called `ION_USING_MASTER_TABLE`. This is either set to `1` to enable compilation, or `0` to remove it.
 
 The master table uses the following includes:
 
