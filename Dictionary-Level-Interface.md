@@ -296,4 +296,4 @@ Once you are finished with the master table, you can delete the master table met
 ion_delete_master_table();
 ```
 
-#### A detailed, compilable example of master table usage, error handling, and also cursor queries can be found in [master_table_example.c](https://github.com/iondbproject/iondb/blob/development/src/examples/master_table_example.c).
+#### A detailed, compilable example of master table usage, error handling, and also cursor queries can be found in [master_table_example.c](https://github.com/iondbproject/iondb/blob/master/examples/master_table_example.c).
