@@ -13,10 +13,7 @@ IonDB is still under heavy development, and there are a few important known issu
 
 * Only the B+ Tree currently supports the All Records cursor query.
 * The C++ based interface `cpp_wrapper` does not support pointer types for keys and values.
-
-# Flatfile Issues
-
-* All cursor queries (`equality`, `range`, `all_records`) do not function for the `flat_file` implementation.
+* The `flatfile`, `open address hash`, and `open address file hash` implementations currently have buggy behaviour in their cursor queries. Caution is recommended for the time being.
 
 ***
 
