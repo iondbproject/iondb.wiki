@@ -20,7 +20,9 @@ If you want to test things on device, we suggest avoiding use of the Arduino IDE
 
 * `ArduinoIDE`, version `1.6.x` or higher. Provides the Arduino libraries and the `avr-gcc` compiler.
 
-Then, pass the flags `-DUSE_ARDUINO=TRUE`, as well as `-DBOARD=` (`-DPROCESSOR=` if applicable), `-DPORT=`, and `-DBAUD_RATE=` set appropriately for your target device.
+Then, the following flags are required for CMake. The mega is used as an example here: `-DUSE_ARDUINO=TRUE -DBOARD=mega -DPROCESSOR=atmega2560 -DBAUD_RATE=115200 -DPORT=/dev/cu.usbmodem1421`
+
+Replace the parameters with the appropriate settings for your setup.
 
 Refer to the [installation instructions](https://github.com/queezythegreat/arduino-cmake) for the `CMake` toolchain if you would like more detailed information on what's required to get it set up.
 
