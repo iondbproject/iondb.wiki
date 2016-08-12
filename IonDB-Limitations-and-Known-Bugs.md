@@ -7,7 +7,7 @@ IonDB is still under heavy development, and there are a few important known issu
 
 # Master Table Issues
 
-* Only the B+ Tree currently supports `open` and `close` behavior, and thus is the only structure that will properly function with the master table.
+* Only the B+ Tree currently supports `open` and `close` behavior, and thus is the only backend implementation that will properly function with the master table.
 
 # Dictionary API Issues
 
