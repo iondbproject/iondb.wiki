@@ -20,7 +20,11 @@ If you want to test things on device, we suggest avoiding use of the Arduino IDE
 
 * `ArduinoIDE`, version `1.6.x` or higher. Provides the Arduino libraries and the `avr-gcc` compiler.
 
-Then, the following flags are required for CMake. The mega is used as an example here: `-DUSE_ARDUINO=TRUE -DBOARD=mega -DPROCESSOR=atmega2560 -DBAUD_RATE=115200 -DPORT=/dev/cu.usbmodem1421`
+Then, the following flags are required for CMake. The mega is used as an example here: 
+
+`-DUSE_ARDUINO=TRUE -DBOARD=mega -DPROCESSOR=atmega2560 -DBAUD_RATE=115200 -DPORT=/dev/cu.usbmodem1421`
+
+>**Note:** If you're running something that uses SD based file I/O, then the `-DSD_CS_PIN=4` directive is also needed. Replace 4 with whatever pin your SD interface communicates on. The ethernet shield uses pin 4.
 
 Replace the parameters with the appropriate settings for your setup.
 
