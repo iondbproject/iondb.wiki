@@ -95,11 +95,11 @@ dictionary_delete_dictionary(&dictionary);
 
 |Implementation         |Dictionary Size            |
 |---------- 	        |----------           		|
-|Skiplist               | Skiplist maximum height   |
-|Open Address Hash      | Maximum Number of records |
-|Open Address File Hash | Maximum Number of records |
-|Flat File              | Not used                  |
-|B+ Tree                | Not used                  |
+|Skiplist               | Skiplist maximum height. Recommended height is `14`.   |
+|Open Address Hash      | Maximum Number of records. Set it to the upper bound of how many records you expect. |
+|Open Address File Hash | Maximum Number of records. Set it to the upper bound of how many records you expect. |
+|Flat File              | Number of records buffered in memory. Higher means better performance at the cost of increased (but constant) memory usage.     |
+|B+ Tree                | Not used.                  |
 
 ### Keys and values
 
