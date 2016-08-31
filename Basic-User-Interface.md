@@ -5,7 +5,7 @@ This is a quickstart guide on how to use the basic functionality of IonDB. If yo
 Use the entry header to grab everything required for IonDB:
 
 ```c
-#include <SD.h> // Make sure you have this too, if you're using disk storage!
+#include <SD.h> // Make sure you have this if you're using a disk based storage back-end!
 #include <IonDB.h>
 ```
 
@@ -21,13 +21,13 @@ The `<int, int>` is formatted as `<key, value>`, and represents what information
 
 |Implementation         | File Based? |		Speed       | Memory Usage | Devices Supported |       Comments |
 |----------  	        |-------------- | ---------|   ---------------| ----------------- | ------------------|
-|Skiplist               | no   |           fastest	|     highest  | Uno* or higher   | No support for saving to disk. * Can be difficult to get any decent usage before running out of RAM. |
+|Skiplist               | no   |           fastest	|     highest  | Uno* or higher   | No support for saving to disk. *Can be difficult to get any decent usage before running out of RAM. |
 |Open Address Hash      | no   |           fast    |      high        | Uno or higher |      Fixed size on creation.   |       
 |Open Address File Hash | yes  |          medium-fast   |      low         | Uno or higher (with SD shield) |  Fixed size on creation. |
-|B+ Tree                | yes  |          medium |   high*       | Mega2560 or higher (with SD shield) |  * High initial memory cost, but no additional memory overhead for each record stored. |
-|Flat File              | yes   |         slowest       |     lowest     | Uno or higher (with SD shield) |   Extremely slow. Avoid if at all possible. |
+|B+ Tree                | yes  |          medium |   high*       | Mega2560 or higher (with SD shield) |  Only supports `sizeof(int)` sized keys. *High initial memory cost, but no additional memory overhead for each record stored. |
+|Flat File              | yes   |         medium       |     lowest     | Uno or higher (with SD shield) | The most robust implementation in IonDB. Strongly recommended if you need a disk based solution.  |
 
-In general, choose the Skiplist if you are just doing data crunching and require something fast and temporary, and can afford the memory overhead. For larger datasets, use the B+ tree if you can afford the up-front memory cost, otherwise use the Open Address File Hash if your dataset size is bounded (or expected to be reasonably small). Only in the worst case should you use the Flatfile, due to the performance penalty.
+In general, choose the Skiplist if you are just doing data crunching and require something fast and temporary, and can afford the memory overhead. For larger datasets, use the Flat File in order to minimize your memory usage. If you know that the size of your dataset is small or bounded, and you need speed - use the Open Address File Hash. The B+ Tree has some significant restrictions to it, and is not recommended unless you are absolutely sure it is the appropriate choice for you.
 
 #### The basic operations supported are demonstrated [in this example file](https://github.com/iondbproject/iondb/blob/master/examples/BasicUsage/BasicUsage.ino).
 
