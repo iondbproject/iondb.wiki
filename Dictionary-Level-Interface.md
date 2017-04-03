@@ -16,8 +16,8 @@ Written in Arduino compliant wiring.
 
 void setup() {
     // Declare the dictionary and handler structs
-    dictionary_handler_t    handler;
-    dictionary_t            dictionary;
+    ion_dictionary_handler_t    handler;
+    ion_dictionary_t            dictionary;
     
     // Initialize handler
     sldict_init(&handler);
@@ -65,8 +65,8 @@ Initialize a dictionary (Shown here, a skiplist):
 
 ```c
 // Declare the dictionary and handler structs
-dictionary_handler_t    handler;
-dictionary_t            dictionary;
+ion_dictionary_handler_t    handler;
+ion_dictionary_t            dictionary;
 
 // Initialize handler
 sldict_init(&handler);
@@ -204,12 +204,12 @@ There are three types of cursors provided. These cursors provide iterators that 
 ```c
 // First step to a cursor query is to initialize the predicate. How this is done depends on the type of query.
 // For the equality query, we're asking for all records with an exact match to the given key to be returned.
-predicate_t predicate;
+ion_predicate_t predicate;
 dictionary_build_predicate(&predicate, predicate_equality, IONIZE(key, int));
 
 // Once we have the predicate, now we call the find operation to set-up the cursor. Note that we pass in the cursor
 // uninitialized on purpose, since find will handle the construction of the cursor.
-dict_cursor_t *cursor = NULL;
+ion_dict_cursor_t *cursor = NULL;
 dictionary_find(&dictionary, &predicate, &cursor);
 
 // Now allocate space in preparation for retrieving records.
