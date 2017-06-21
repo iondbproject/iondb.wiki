@@ -279,15 +279,15 @@ ion_close_dictionary(&dictionary);
 And then to bring it back, use the open function:
 
 ```c
-// The handler must be initialized with the appropriate implementation handler
+// The handler does not need to be initialized, as the dictionary type can be found through the dictionary ID
 // The dictionary needs to be allocated space, but doesn't need to be created through dictionary_create or similar
 ion_open_dictionary(&handler, &dictionary, my_dictionary_id);
 ```
 
-Dictionary deletion must be done through the master table in order to properly un-track it:
+Dictionary deletion must be done through the master table using the dictionary's ID (in order to properly delete a closed dictionary) or using the dictionary instance in order to properly un-track it:
 
 ```c
-ion_delete_from_master_table(&dictionary);
+ion_delete_dictionary(&dictionary, my_dictionary_id);
 ```
 
 Once you are finished with the master table, you can delete the master table metadata from disk using the following:
