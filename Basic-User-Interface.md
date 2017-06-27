@@ -12,7 +12,7 @@ Use the entry header to grab everything required for IonDB:
 Dictionaries are the bread and butter of IonDB. You can think of it like a `Map` in Java, or a `dict` in Python. To create a dictionary, we instantiate an object and give it some information:
 
 ```c
-Dictionary<int, int> *my_dictionary = new SkipList<int, int>(key_type_numeric_signed, sizeof(int), sizeof(int), 7);
+Dictionary<int, int> *my_dictionary = new SkipList<int, int>(-1, key_type_numeric_signed, sizeof(int), sizeof(int), 7);
 ```
 
 The `<int, int>` is formatted as `<key, value>`, and represents what information we want to store in the dictionary. `SkipList` here refers to a specific implementation you'd like to use - this controls how IonDB internally stores the data. There are several implementations you can choose from, each with their own pros and cons, summarized in the table below.
