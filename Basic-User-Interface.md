@@ -32,3 +32,83 @@ In general, choose the Skiplist if you are just doing data crunching and require
 #### The basic operations supported are demonstrated [in this example file](https://github.com/iondbproject/iondb/blob/master/examples/BasicUsage/BasicUsage.ino).
 
 The error codes returned by `last_status` can be found in the [kv_system.h](https://github.com/iondbproject/iondb/blob/master/src/key_value/kv_system.h) file.
+
+## C++ Compliant Ion Master Table
+
+The master table is a dictionary manager for IonDB, which is now fully compliant with IonDB's C++ Wrapper.
+
+> For a full description of the master table please refer to [[Dictionary Level Interface]] for more information.
+
+To create a Master Table object, first call:
+
+```c
+MasterTable *master_table = new MasterTable();
+```
+
+To initialize the master table, call:
+
+```c
+master_table->initializeMasterTable();
+```
+
+Dictionaries can be created using the master table by calling:
+
+```c
+Dictionary<int, int> *dictionary;
+
+//Data type to initialize Key and Value type of dictionary being created
+int type = 0;
+
+dictionary = master_table->initializeDictionary(key_type_numeric_signed, type, type, sizeof(int), sizeof(int), 14, dictionary_type_skip_list_t);
+```
+
+#### Dictionary type categories
+
+* dictionary_type_bpp_tree_t
+* dictionary_type_flat_file_t
+* dictionary_type_linear_hash_t
+* dictionary_type_open_address_hash_t
+* dictionary_type_open_address_file_hash_t
+* dictionary_type_skip_list_t
+
+From here, things operate the same as any other dictionary. You should keep track of the ID assigned to the dictionary, as you will need it in order to bring back the dictionary from storage. This can be accessed through the `dictionary.instance->id` attribute.
+
+After creating the dictionary instance through the master table, full dictionary functionality is available.
+
+Before powering down the device, make sure the contents of the master table are properly written by calling:
+
+```c
+master_table->closeMasterTable();
+```
+
+To properly close all dictionaries currently being tracked by the master table as well as closing the master table call:
+
+```c
+master_table->closeAllMasterTable();
+```
+
+//All dictionaries must already be closed or must have been closed previously (but may now be open) for this function to perform properly
+
+To persist a dictionary to disk, use the close function:
+
+```c
+master_table->closeDictionary(dictionary);
+```
+
+And then to bring it back, use the open function:
+
+```c
+master_table->openDictionary(dictionary, my_dictionary_id);
+```
+
+Dictionary deletion must be done through the master table using the dictionary instance in order to properly un-track it:
+
+```c
+master_table->deleteDictionary(dictionary);
+```
+
+Once you are finished with the master table, you can delete the master table metadata from disk using the following:
+
+```c
+delete master_table;
+```
