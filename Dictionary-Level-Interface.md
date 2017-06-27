@@ -264,7 +264,7 @@ ion_close_master_table();
 To properly close all dictionaries currently being tracked by the master table as well as closing the master table call:
 
 ```c
-ion_close_master_table();
+ion_close_all_master_table();
 ```
 
 //All dictionaries must already be closed or must have been closed previously (but may now be open) for this function to perform properly
