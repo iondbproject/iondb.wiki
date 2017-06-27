@@ -261,6 +261,14 @@ Before powering down the device, make sure the contents of the master table are 
 ion_close_master_table();
 ```
 
+To properly close all dictionaries currently being tracked by the master table as well as closing the master table call:
+
+```c
+ion_close_master_table();
+```
+
+//All dictionaries must already be closed or must have been closed previously (but may now be open) for this function to perform properly
+
 Dictionary creation is instead done through a master table function:
 
 ```c
