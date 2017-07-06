@@ -54,12 +54,10 @@ master_table->initializeMasterTable();
 Dictionaries can be created using the master table by calling:
 
 ```c
-Dictionary<int, int> *dictionary;
-
 //Data type to initialize Key and Value type of dictionary being created
 int type = 0;
 
-dictionary = master_table->initializeDictionary(key_type_numeric_signed, type, type, sizeof(int), sizeof(int), 14, dictionary_type_skip_list_t);
+Dictionary<int, int> *dictionary = master_table->initializeDictionary(key_type_numeric_signed, type, type, sizeof(int), sizeof(int), 14, dictionary_type_skip_list_t);
 ```
 
 #### Dictionary type categories
@@ -112,3 +110,5 @@ Once you are finished with the master table, you can delete the master table met
 ```c
 delete master_table;
 ```
+
+#### A detailed, compilable example of master table usage through the C++ Wrapper can be found in [CppWrapperExample.cpp](https://github.com/iondbproject/iondb/blob/master/examples/CppWrapper/CppWrapperExample.cpp).
