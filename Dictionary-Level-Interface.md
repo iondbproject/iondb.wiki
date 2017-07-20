@@ -221,7 +221,7 @@ ion_record.value	= malloc(value_size);
 // Start iteration through the cursor. We keep iterating as long as the cursor is either initialized
 // ("one-before" the first record) or active (in the process of iteration). Each time we call "next" on the cursor,
 // A new record is returned by writing into the given ion_record.
-cursor_status_t cursor_status;
+ion_cursor_status_t cursor_status;
 while ((cursor_status = cursor->next(cursor, &ion_record)) == cs_cursor_active || cursor_status == cs_cursor_initialized) {
 	// Show the record retrieved
 	printf("\tKey: %d, Value: %s\n", NEUTRALIZE(ion_record.key, int), (char *) ion_record.value);
